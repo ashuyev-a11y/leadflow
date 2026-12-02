@@ -1,0 +1,55 @@
+# Один экземпляр на клиента: systemctl enable --now leadflow@<client>
+# Конфиг: /opt/leadflow/clients/<client>.yaml, секреты: /opt/leadflow/clients/<client>.env
+[Unit]
+Description=Leadflow — %i
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=leadflow
+Group=leadflow
+WorkingDirectory=/opt/leadflow
+EnvironmentFile=/opt/leadflow/clients/%i.env
+Environment=DB_DIR=/opt/leadflow/data
+ExecStart=/usr/bin/node --max-old-space-size=128 src/index.js clients/%i.yaml
+Restart=on-failure
+RestartSec=15
+
+# Ресурсы на одного клиента
+MemoryHigh=160M
+MemoryMax=200M
+MemorySwapMax=0
+CPUQuota=20%
+TasksMax=48
+Nice=5
+
+# Песочница: код только читать, писать — только в data/
+ProtectSystem=strict
+ReadWritePaths=/opt/leadflow/data
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

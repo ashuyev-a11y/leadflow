@@ -1,0 +1,25 @@
+{
+  "name": "leadflow",
+  "version": "0.1.0",
+  "description": "Лиды из рекламы и форм → CRM + Telegram + AI-оценка + сводка по рекламе. Один экземпляр на клиента.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "cli": "node src/cli.js",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^18.0.10",
+    "node-cron": "^4.6.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

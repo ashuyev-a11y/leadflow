@@ -1,0 +1,66 @@
+# Конфиг одного клиента. Скопируйте в clients/<имя>.yaml, секреты — в clients/<имя>.env.
+# Значения ${ПЕРЕМЕННАЯ} подставляются из .env, чтобы секреты не лежали в YAML.
+
+client:
+  name: "Example Dom"
+  timezone: "Asia/Almaty"
+  currency: "KZT"
+  language: "ru"
+  business: >
+    Строим каркасные дома под ключ в Алматы и области (вымышленный пример).
+    Средний чек — 15 млн тенге.
+
+sources:
+  - type: meta                       # лид-формы Facebook/Instagram
+    name: "Meta Lead Ads"
+    page_access_token: "${META_PAGE_TOKEN}"
+    page_id: "1234567890"            # или перечислите form_ids
+    form_ids: []
+    poll_cron: "* * * * *"           # опрос раз в минуту
+    lookback_minutes: 60
+    # app_secret: "${META_APP_SECRET}"   # включает вебхук /hooks/meta (нужен HTTPS-домен)
+    # verify_token: "${META_VERIFY_TOKEN}"
+  - type: form                       # формы сайта: POST /hooks/form/<token>
+    name: "Сайт"
+    token: "${FORM_TOKEN}"
+
+crm:
+  type: amocrm                       # amocrm | bitrix24 | webhook
+  base_url: "https://example.amocrm.ru"
+  access_token: "${AMO_TOKEN}"
+  pipeline_id: 1234567
+  status_id: 7654321
+  tags: ["leadflow"]
+  # type: bitrix24
+  # webhook_url: "${BITRIX_WEBHOOK}"
+  # type: webhook
+  # url: "https://hook.eu1.make.com/..."
+  # secret: "${WEBHOOK_SECRET}"
+
+telegram:
+  bot_token: "${TG_BOT_TOKEN}"
+  chat_ids: ["-1001234567890"]       # чат менеджеров
+
+qualification:
+  enabled: true
+  model: "claude-opus-5-5"
+  criteria: >
+    Хороший лид — указал город и бюджет от 10 млн тенге, планирует открытие в ближайшие 6 месяцев.
+
+digest:
+  enabled: true
+  ad_account_ids: ["act_1234567890"]
+  access_token: "${META_ADS_TOKEN}"   # токен с ads_read
+  cron: "0 9 * * *"                  # каждый день в 9:00 по часовому поясу клиента
+  advice: true
+  model: "claude-opus-5-5"
+
+analytics:                           # Ads Analyst: реклама → продажи (нужен digest.access_token и ad_account_ids)
+  enabled: true
+  dashboard_token: "${DASHBOARD_TOKEN}" # https://<домен>/dashboard/<token>
+  days: 30
+  weekly_cron: "0 10 * * 1"
+
+server:
+  port: 8081                         # у каждого клиента свой порт
+  host: "127.0.0.1"
